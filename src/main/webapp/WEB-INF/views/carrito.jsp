@@ -1,6 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" %>
-<%@ taglib prefix="c"   uri="http://java.sun.com/jsp/jstl/core" %>
-<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -10,91 +10,81 @@
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/estilos.css">
 </head>
 <body>
-    <h1>Carrito de Compras</h1>
+    <main class="page-shell">
+        <section class="page-card">
+            <header class="hero hero-compact">
+                <p class="eyebrow">Sesion activa</p>
+                <h1>Carrito de Compras</h1>
+                <p class="hero-copy">Resumen temporal del pedido almacenado en memoria de sesion.</p>
+            </header>
 
-    <!-- Botones de navegación -->
-    <form method="get" action="${pageContext.request.contextPath}/catalogo" style="display: inline;">
-        <button type="submit" class="btn btn-warning">Volver al Catálogo</button>
-    </form>
+            <section class="panel panel-actions">
+                <a href="${pageContext.request.contextPath}/catalogo" class="button button-secondary">Volver al catalogo</a>
+            </section>
 
-    <c:choose>
-        <c:when test="${empty items}">
-            <div class="alert alert-info">
-                <p class="empty-message">Tu carrito está vacío.
-                   <a href="${pageContext.request.contextPath}/catalogo">Ir al catálogo</a></p>
-            </div>
-        </c:when>
-        <c:otherwise>
-            <!-- Tabla de carrito -->
-            <table>
-                <thead>
-                    <tr>
-                        <th>Producto</th>
-                        <th>Categoría</th>
-                        <th>Precio Unitario</th>
-                        <th>Cantidad</th>
-                        <th>Subtotal</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <c:set var="totalCarrito" value="0" />
-                    <c:forEach var="item" items="${items}">
-                        <tr>
-                            <td>${item.producto.nombre}</td>
-                            <td>${item.producto.categoria}</td>
-                            <td class="precio">
-                                <fmt:formatNumber value="${item.producto.precio}"
-                                                  type="currency"
-                                                  currencySymbol="$"/>
-                            </td>
-                            <td>
-                                <span class="cantidad-control">
-                                    ${item.cantidad}
-                                </span>
-                            </td>
-                            <td class="precio">
-                                <fmt:formatNumber value="${item.subtotal}"
-                                                  type="currency"
-                                                  currencySymbol="$"/>
-                            </td>
-                        </tr>
-                        <c:set var="totalCarrito" value="${totalCarrito + item.subtotal}" />
-                    </c:forEach>
-                </tbody>
-            </table>
+            <c:choose>
+                <c:when test="${empty items}">
+                    <section class="panel">
+                        <p class="empty-message">Tu carrito esta vacio. <a href="${pageContext.request.contextPath}/catalogo">Ir al catalogo</a>.</p>
+                    </section>
+                </c:when>
+                <c:otherwise>
+                    <section class="panel">
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Producto</th>
+                                        <th>Categoria</th>
+                                        <th>Precio unitario</th>
+                                        <th>Cantidad</th>
+                                        <th>Subtotal</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <c:set var="totalCarrito" value="0" />
+                                    <c:set var="cantidadTotal" value="0" />
+                                    <c:forEach var="item" items="${items}">
+                                        <tr>
+                                            <td>${item.producto.nombre}</td>
+                                            <td>${item.producto.categoria}</td>
+                                            <td class="price">
+                                                <fmt:formatNumber value="${item.producto.precio}" type="currency" currencySymbol="$"/>
+                                            </td>
+                                            <td>${item.cantidad}</td>
+                                            <td class="price">
+                                                <fmt:formatNumber value="${item.subtotal}" type="currency" currencySymbol="$"/>
+                                            </td>
+                                        </tr>
+                                        <c:set var="totalCarrito" value="${totalCarrito + item.subtotal}" />
+                                        <c:set var="cantidadTotal" value="${cantidadTotal + item.cantidad}" />
+                                    </c:forEach>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
 
-            <!-- Resumen de compra -->
-            <div class="summary">
-                <div class="summary-row">
-                    <span>Total de items:</span>
-                    <span>
-                        <c:set var="cantidadTotal" value="0" />
-                        <c:forEach var="item" items="${items}">
-                            <c:set var="cantidadTotal" value="${cantidadTotal + item.cantidad}" />
-                        </c:forEach>
-                        ${cantidadTotal}
-                    </span>
-                </div>
-                <div class="summary-row total">
-                    <span>Total a pagar:</span>
-                    <span>
-                        <fmt:formatNumber value="${totalCarrito}"
-                                          type="currency"
-                                          currencySymbol="$"/>
-                    </span>
-                </div>
-            </div>
+                    <section class="panel summary-grid">
+                        <article class="summary-card">
+                            <span class="summary-label">Total de items</span>
+                            <strong>${cantidadTotal}</strong>
+                        </article>
+                        <article class="summary-card">
+                            <span class="summary-label">Total a pagar</span>
+                            <strong><fmt:formatNumber value="${totalCarrito}" type="currency" currencySymbol="$"/></strong>
+                        </article>
+                    </section>
 
-            <!-- Botones de acción -->
-            <div style="text-align: center; margin: 20px;">
-                <form method="post" action="${pageContext.request.contextPath}/carrito" style="display: inline;">
-                    <input type="hidden" name="accion" value="limpiar">
-                    <button type="submit" class="btn btn-danger">Limpiar Carrito</button>
-                </form>
-                <a href="${pageContext.request.contextPath}/confirmacion" class="btn btn-success">Confirmar Compra</a>
-            </div>
-        </c:otherwise>
-    </c:choose>
+                    <section class="panel panel-actions">
+                        <form class="inline-form" method="post" action="${pageContext.request.contextPath}/carrito">
+                            <input type="hidden" name="accion" value="limpiar">
+                            <button type="submit" class="button button-danger">Limpiar carrito</button>
+                        </form>
+                        <a href="${pageContext.request.contextPath}/confirmacion" class="button button-primary">Confirmar pedido</a>
+                    </section>
+                </c:otherwise>
+            </c:choose>
+        </section>
+    </main>
 </body>
 </html>
-
